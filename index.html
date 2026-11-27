@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bergema Sampai Selamanya — Nadhif Basalamah</title>
+
+    <!-- Google Fonts: Cormorant Garamond (editorial serif) + Plus Jakarta Sans (modern clean) + JetBrains Mono (timestamps) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sad Rainy Background Video -->
+    <div class="video-backdrop" aria-hidden="true">
+        <video id="bg-video" autoplay muted loop playsinline preload="auto">
+            <source src="bg-sad.mp4" type="video/mp4">
+        </video>
+        <canvas id="rain-canvas"></canvas>
+        <div class="video-vignette"></div>
+        <div class="film-grain"></div>
+    </div>
+
+    <!-- Main Player & Lyric Stage -->
+    <main class="karaoke-container" id="app-container">
+        <header class="song-header">
+            <div class="vinyl-badge" aria-hidden="true">
+                <div class="vinyl-disc" id="vinyl-disc">
+                    <div class="vinyl-core"></div>
+                </div>
+            </div>
+
+            <div class="title-block">
+                <span class="mood-tag">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="status-label">Siap Diputar</span>
+                </span>
+                <h1>Bergema Sampai Selamanya</h1>
+                <h2>Nadhif Basalamah</h2>
+            </div>
+
+            <div class="equalizer" id="equalizer" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Hidden Native Audio Element (controlled cleanly via custom UI & keyboard) -->
+        <audio id="lagu" preload="auto">
+            <source src="lagu.mp3" type="audio/mpeg">
+            Browser Anda tidak mendukung elemen audio.
+        </audio>
+
+        <!-- Synced Lyrics Viewport -->
+        <section class="lyrics-wrapper" aria-label="Lirik Lagu">
+            <div id="lyric-display" tabindex="0"></div>
+        </section>
+
+        <!-- Custom Glassmorphic Player Controls -->
+        <section class="player-controls" aria-label="Kontrol Pemutar Musik">
+            <div class="progress-row">
+                <span class="time-text" id="current-time">00:00</span>
+                <div class="progress-track-wrap">
+                    <input
+                        type="range"
+                        id="progress-bar"
+                        class="progress-bar"
+                        min="0"
+                        max="100"
+                        value="0"
+                        step="0.1"
+                        aria-label="Posisi lagu"
+                    >
+                </div>
+                <span class="time-text" id="total-time">00:00</span>
+            </div>
+
+            <div class="actions-row">
+                <div class="hint-pill" id="shortcut-hint">
+                    <kbd>Enter</kbd>
+                    <span>atau klik Play untuk memutar</span>
+                </div>
+
+                <div class="center-buttons">
+                    <button type="button" class="icon-btn" id="rewind-btn" title="Mundur 5 detik (Panah Kiri)" aria-label="Mundur 5 detik">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 17l-5-5 5-5"></path>
+                            <path d="M18 17l-5-5 5-5"></path>
+                        </svg>
+                    </button>
+
+                    <button type="button" class="play-btn" id="play-btn" title="Putar / Jeda (Enter)" aria-label="Putar lagu">
+                        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5.14v14l11-7-11-7z"></path>
+                        </svg>
+                        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="4" width="4" height="16" rx="1.2"></rect>
+                            <rect x="14" y="4" width="4" height="16" rx="1.2"></rect>
+                        </svg>
+                    </button>
+
+                    <button type="button" class="icon-btn" id="forward-btn" title="Maju 5 detik (Panah Kanan)" aria-label="Maju 5 detik">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 17l5-5-5-5"></path>
+                            <path d="M6 17l5-5-5-5"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="volume-wrap">
+                    <button type="button" class="icon-btn" id="mute-btn" title="Bisukan / Suarakan" aria-label="Bisukan suara">
+                        <svg class="vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <svg class="vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                    <input
+                        type="range"
+                        id="volume-bar"
+                        class="volume-bar"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="0.85"
+                        aria-label="Volume"
+                    >
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
